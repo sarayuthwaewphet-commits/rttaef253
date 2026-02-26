@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>โน้ตความทรงจำ - Memory Map</title>
+<link rel="stylesheet" href="home.css">
+<style>
+body {
+  font-family: "Prompt", sans-serif;
+  background: #f0f2f5;
+  overflow-x: hidden;
+  color: #000;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 40px;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.navigation a {
+  margin: 0 10px;
+  text-decoration: none;
+  color: #000;
+  transition: 0.3s;
+}
+.navigation a:hover {
+  color: #6a4fb3;
+}
+.navigation a.active {
+  font-weight: bold;
+  color: #6a4fb3;
+}
+
+.container {
+  max-width: 1000px;
+  margin: 40px auto;
+  background: #fff;
+  padding: 40px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  animation: fadeIn 0.8s ease;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #6a4fb3;
+  font-size: 26px;
+  border-bottom: 2px solid #6a4fb3;
+  padding-bottom: 10px;
+}
+
+#noteInput {
+  width: 100%;
+  height: 80px;
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  resize: none;
+}
+
+input, button {
+  margin-top: 10px;
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  color: #000;
+}
+
+button {
+  background: #6a4fb3;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: 0.3s;
+}
+button:hover {
+  background: #532d8c;
+}
+
+.notesList {
+  margin-top: 25px;
+}
+
+.note {
+  background: #f9f9f9;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-left: 5px solid #6a4fb3;
+  border-radius: 10px;
+  position: relative;
+  animation: slideUp 0.4s ease;
+}
+
+.noteTime {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 5px;
+}
+
+.noteText {
+  font-size: 16px;
+  color: #000;
+  margin-top: 5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.note img, .note video {
+  max-width: 100%;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+
+.note video {
+  outline: none;
+}
+
+.mapFrame {
+  width: 100%;
+  height: 200px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 8px;
+}
+
+.deleteBtn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: red;
+  border: none;
+  color: #fff;
+  padding: 3px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.popup {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100%);
+  background: #333;
+  color: #fff;
+  padding: 12px 25px;
+  border-radius: 10px;
+  opacity: 0;
+  transition: all 0.3s ease;
+  font-size: 16px;
+  z-index: 9999;
+}
+.popup.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+.popup.success { background: #4caf50; }
+.popup.warning { background: #f39c12; }
+
+.noteCount {
+  font-weight: bold;
+  margin: 10px 0;
+  color: #444;
+}
+
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(20px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+@keyframes slideUp {
+  from {opacity: 0; transform: translateY(10px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+</style>
+</head>
+
+<body><script type="module" src="checkPremium.js"></script>
+<header>
+  <h2>แผนที่แห่งความทรงจำ</h2>
+  <nav class="navigation">
+    <a href="home.html">Home</a>
+    <a href="about.html" class="active">โน้ต</a>
+    <a href="service.html">Service</a>
+    <a href="map.html">แผนที่รวม</a>
+    <a href="payment.html" style="color:#6a4fb3; font-weight:bold;">สมัครสมาชิก</a>
+    <button id="logoutBtn">Logout</button>
+  </nav>
+</header>
+
+<div class="container">
+  <h2>บันทึกความทรงจำของคุณ</h2>
+
+  <textarea id="noteInput" placeholder="เขียนเรื่องราวความทรงจำของคุณที่นี่..."></textarea>
+  <input type="file" id="noteImage" accept="image/*">
+  <input type="file" id="noteVideo" accept="video/*">
+  <input type="text" id="notePlace" placeholder="ระบุสถานที่ท่องเที่ยว (เช่น กรุงเทพ, เชียงใหม่)">
+  <button id="saveNote">บันทึก</button>
+
+  <div class="notesList" id="notesList"></div>
+</div>
+
+<script>
+const user = localStorage.getItem("loggedInUser");
+if (!user) window.location.href = "login.html";
+
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  localStorage.removeItem("loggedInUser");
+  window.location.href = "login.html";
+});
+
+const noteInput = document.getElementById("noteInput");
+const noteImage = document.getElementById("noteImage");
+const noteVideo = document.getElementById("noteVideo");
+const notePlace = document.getElementById("notePlace");
+const saveBtn = document.getElementById("saveNote");
+const notesList = document.getElementById("notesList");
+
+let db;
+let userLevel = localStorage.getItem("userLevel") || "free"; // free หรือ premium
+
+// เปิดฐานข้อมูล IndexedDB
+const request = indexedDB.open("MemoryMapDB", 1);
+request.onupgradeneeded = function(event) {
+  db = event.target.result;
+  if (!db.objectStoreNames.contains("notes")) {
+    db.createObjectStore("notes", { keyPath: "id", autoIncrement: true });
+  }
+};
+request.onsuccess = function(event) {
+  db = event.target.result;
+  renderNotes();
+};
+request.onerror = function() {
+  console.error("❌ เปิดฐานข้อมูลไม่ได้");
+};
+
+// ฟังก์ชันเพิ่มโน้ต
+function addNote(note) {
+  const tx = db.transaction("notes", "readwrite");
+  const store = tx.objectStore("notes");
+  store.add(note);
+  tx.oncomplete = () => {
+    showPopup("✅ บันทึกโน้ตเรียบร้อยแล้ว!", "success");
+    renderNotes();
+  };
+}
+
+// ดึงโน้ตทั้งหมด
+function getAllNotes(callback) {
+  const tx = db.transaction("notes", "readonly");
+  const store = tx.objectStore("notes");
+  const request = store.getAll();
+  request.onsuccess = function() {
+    callback(request.result.reverse());
+  };
+}
+
+// ลบโน้ต
+function deleteNote(id) {
+  if (!confirm("ต้องการลบโน้ตนี้จริงไหม?")) return;
+  const tx = db.transaction("notes", "readwrite");
+  const store = tx.objectStore("notes");
+  store.delete(id);
+  tx.oncomplete = renderNotes;
+}
+
+// popup แจ้งเตือน
+function showPopup(message, type = "info") {
+  const popup = document.createElement("div");
+  popup.className = "popup " + type;
+  popup.textContent = message;
+  document.body.appendChild(popup);
+  setTimeout(() => popup.classList.add("show"), 10);
+  setTimeout(() => {
+    popup.classList.remove("show");
+    setTimeout(() => popup.remove(), 300);
+  }, 2500);
+}
+
+// ตรวจจำนวนโน้ต
+function checkLimit(noteCount) {
+  if (userLevel === "free" && noteCount >= 50) {
+    showPopup("📦 บันทึกครบ 50 โน้ตแล้ว! กรุณาอัปเกรดเป็น Premium ❤️", "warning");
+    setTimeout(() => (window.location.href = "membership.html"), 2000);
+    return false;
+  }
+  return true;
+}
+
+// แสดงโน้ตทั้งหมด
+function renderNotes() {
+  getAllNotes((notes) => {
+    notesList.innerHTML = "";
+    const headerDiv = document.createElement("div");
+    headerDiv.className = "noteCount";
+    headerDiv.textContent = userLevel === "free"
+      ? `ระดับสมาชิก: ฟรี | โน้ต ${notes.length}/50`
+      : `ระดับสมาชิก: พรีเมียม | บันทึกได้ไม่จำกัด`;
+    notesList.appendChild(headerDiv);
+
+    notes.forEach((noteObj) => {
+      const div = document.createElement("div");
+      div.className = "note";
+
+      const timeDiv = document.createElement("div");
+      timeDiv.className = "noteTime";
+      timeDiv.textContent = noteObj.time;
+      div.appendChild(timeDiv);
+
+      const textDiv = document.createElement("div");
+      textDiv.className = "noteText";
+      textDiv.textContent = noteObj.text;
+      div.appendChild(textDiv);
+
+      if (noteObj.image) {
+        const imgEl = document.createElement("img");
+        imgEl.src = noteObj.image;
+        div.appendChild(imgEl);
+      }
+
+      if (noteObj.video) {
+        const videoEl = document.createElement("video");
+        videoEl.src = noteObj.video;
+        videoEl.controls = true;
+        videoEl.style.marginTop = "10px";
+        div.appendChild(videoEl);
+      }
+
+      if (noteObj.place) {
+        const mapEl = document.createElement("iframe");
+        mapEl.className = "mapFrame";
+        mapEl.src = `https://www.google.com/maps?q=${encodeURIComponent(noteObj.place)}&output=embed`;
+        div.appendChild(mapEl);
+      }
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "deleteBtn";
+      delBtn.textContent = "ลบ";
+      delBtn.onclick = () => deleteNote(noteObj.id);
+      div.appendChild(delBtn);
+
+      notesList.appendChild(div);
+    });
+  });
+}
+
+// เมื่อกดบันทึก
+saveBtn.addEventListener("click", () => {
+  getAllNotes((notes) => {
+    if (!checkLimit(notes.length)) return;
+
+    const text = noteInput.value.trim();
+    const place = notePlace.value.trim();
+    if (text === "") return showPopup("⚠️ กรุณาเขียนความทรงจำก่อนบันทึก!", "warning");
+
+    const now = new Date();
+    const timeStr = now.toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" });
+
+    if (noteVideo.files[0] && noteVideo.files[0].size > 20 * 1024 * 1024) {
+      return showPopup("⚠️ วิดีโอใหญ่เกิน 20MB!", "warning");
+    }
+
+    const handleSave = (imageData, videoData) => {
+      const note = { text, time: timeStr, image: imageData, video: videoData, place };
+      addNote(note);
+      noteInput.value = "";
+      notePlace.value = "";
+      noteImage.value = "";
+      noteVideo.value = "";
+    };
+
+    let imageData = null, videoData = null;
+    const promises = [];
+
+    if (noteImage.files && noteImage.files[0]) {
+      promises.push(new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => { imageData = e.target.result; resolve(); };
+        reader.readAsDataURL(noteImage.files[0]);
+      }));
+    }
+
+    if (noteVideo.files && noteVideo.files[0]) {
+      promises.push(new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => { videoData = e.target.result; resolve(); };
+        reader.readAsDataURL(noteVideo.files[0]);
+      }));
+    }
+
+    Promise.all(promises).then(() => handleSave(imageData, videoData));
+  });
+});
+
+</script>
+</body>
+</html>
+
+<script>
+const level = localStorage.getItem("userLevel");
+if (level !== "premium" && level !== "approved") {
+  alert("⚠️ คุณยังไม่ได้รับการอนุมัติชำระเงิน กรุณารอเจ้าหน้าที่ตรวจสอบ");
+  window.location.href = "payment.html";
+}
+</script>

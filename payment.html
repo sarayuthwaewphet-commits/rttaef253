@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ชำระเงิน - Memory Map</title>
+<style>
+body {
+  font-family: "Prompt", sans-serif;
+  text-align: center;
+  padding: 40px;
+  background: linear-gradient(135deg, #b993d6, #8ca6db);
+  color: #fff;
+}
+.container {
+  background: #fff;
+  color: #000;
+  padding: 30px;
+  border-radius: 20px;
+  display: inline-block;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+img {
+  width: 220px;
+  height: auto;
+  margin: 20px 0;
+  border-radius: 10px;
+}
+input, button, select {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+button {
+  background: #6a4fb3;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: 0.3s;
+}
+button:hover {
+  background: #563a9b;
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <h2>ชำระเงินเพื่ออัปเกรดบัญชี</h2>
+    <p>บัญชีพร้อมเพย์: <strong>อารียา จั่นสำอางค์</strong></p>
+
+    <!-- 🔹 รูป QR Code ส่วนของปลาย -->
+    <img src="images/1AD0F9CA-A9E5-48A9-92D9-EF5DCA867D2F.jpeg" alt="QR Code">
+    <p>สแกนเพื่อชำระเงิน</p>
+
+    <!-- 🔹 ตัวเลือกแพ็กเกจ -->
+    <label for="plan">เลือกแพ็กเกจ:</label><br>
+    <select id="plan">
+      <option value="" selected disabled>-- กรุณาเลือกแพ็กเกจ --</option>
+      <option value="monthly">รายเดือน (฿59)</option>
+      <option value="yearly">รายปี (฿499)</option>
+    </select>
+
+    <!-- 🔹 อัปโหลดสลิป -->
+    <p>แนบสลิปหลังโอน:</p>
+    <input type="file" id="slipUpload" accept="image/*">
+
+    <!-- 🔹 ปุ่มยืนยัน -->
+    <button id="paidBtn" disabled>ยืนยันชำระเงิน</button>
+  </div>
+
+  <script>
+    const user = localStorage.getItem("loggedInUser");
+    if (!user) window.location.href = "login.html";
+
+    const slipUpload = document.getElementById("slipUpload");
+    const paidBtn = document.getElementById("paidBtn");
+    const planSelect = document.getElementById("plan");
+
+    // เปิดปุ่มเมื่อเลือกครบ
+    function checkReady() {
+      paidBtn.disabled = !(slipUpload.files.length > 0 && planSelect.value);
+    }
+    slipUpload.addEventListener("change", checkReady);
+    planSelect.addEventListener("change", checkReady);
+
+    paidBtn.addEventListener("click", async () => {
+      const formData = new FormData();
+      formData.append("user", user);
+      formData.append("plan", planSelect.value);
+      formData.append("slip", slipUpload.files[0]);
+
+      try {
+        const res = await fetch("upload-slip.php", {
+          method: "POST",
+          body: formData
+        });
+
+        if (!res.ok) throw new Error("ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้");
+        const data = await res.text();
+        alert(data);
+
+        if (data.includes("สำเร็จ")) {
+          window.location.href = "success.html";
+        }
+      } catch (err) {
+        alert("เกิดข้อผิดพลาด: " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>
+

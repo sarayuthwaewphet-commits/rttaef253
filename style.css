@@ -1,0 +1,77 @@
+body {
+  font-family: "Prompt", sans-serif;
+  background: linear-gradient(135deg, #74ABE2, #5563DE);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  background: #fff;
+  padding: 30px;
+  border-radius: 15px;
+  width: 300px;
+  text-align: center;
+  box-shadow: 0 0 15px rgba(0,0,0,0.2);
+}
+
+input {
+  width: 90%;
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  background: #5563DE;
+  color: white;
+  font-weight: bold;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #3948B8;
+}
+
+a {
+  color: #5563DE;
+  text-decoration: none;
+}
+.content {
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 30px;
+  background-color: #fdf6f0;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  font-family: "Prompt", sans-serif;
+  line-height: 1.7;
+  color: #333;
+  opacity: 0;               /* เริ่มต้นมองไม่เห็น */
+  transform: translateY(50px); /* เริ่มเลื่อนลงเล็กน้อย */
+  transition: all 0.8s ease-out;
+}
+
+.content h2 {
+  text-align: center;
+  font-size: 2em;
+  margin-bottom: 20px;
+  color: #6a4e42;
+}
+
+.content p {
+  font-size: 1.1em;
+  text-align: justify;
+}
+
+/* เมื่อกล่องถูกเลื่อนเข้ามาใน viewport */
+.content.active {
+  opacity: 1;
+  transform: translateY(0);
+}

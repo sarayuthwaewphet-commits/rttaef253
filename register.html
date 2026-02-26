@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สมัครสมาชิก - Memory Map</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js"></script>
+<style>
+body {
+  font-family: "Prompt", sans-serif;
+  background: linear-gradient(135deg, #89f7fe, #66a6ff);
+  text-align: center;
+  padding: 50px;
+}
+.container {
+  background: #fff;
+  padding: 25px;
+  border-radius: 20px;
+  display: inline-block;
+  max-width: 400px;
+}
+input, button {
+  width: 90%;
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+button {
+  background: #4f6ef2;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+button:hover { background: #3956d2; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h2>สมัครสมาชิก</h2>
+    <input type="email" id="email" placeholder="อีเมล">
+    <input type="password" id="password" placeholder="รหัสผ่าน">
+    <button id="registerBtn">สมัครสมาชิก</button>
+    <p>มีบัญชีแล้ว? <a href="login.html">เข้าสู่ระบบ</a></p>
+    <p id="statusMsg"></p>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyXXXXX",
+      authDomain: "memorymap-app.firebaseapp.com",
+      projectId: "memorymap-app",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const email = document.getElementById("email");
+    const password = document.getElementById("password");
+    const statusMsg = document.getElementById("statusMsg");
+
+    document.getElementById("registerBtn").addEventListener("click", async () => {
+      try {
+        await createUserWithEmailAndPassword(auth, email.value, password.value);
+        statusMsg.textContent = "✅ สมัครสำเร็จ! ไปเข้าสู่ระบบได้เลย";
+      } catch (err) {
+        statusMsg.textContent = "❌ " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

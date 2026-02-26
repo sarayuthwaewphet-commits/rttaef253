@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home - Memory Map</title>
+  <link rel="stylesheet" href="home.css">
+</head>
+
+<body>
+  <!-- ส่วนหัว -->
+  <header>
+    <div class="header-container">
+      <h2 class="logo">
+        <img src="images/logo.png" alt="KanKrangNueng.com" />
+      </h2>
+      <nav class="navigation">
+        <a href="home.html">Home</a>
+        <a href="about.html">โน้ต</a>
+        <a href="service.html">Service</a>
+        <a href="contact.html">Contact</a>
+        <a href="map.html">แผนที่รวม</a>
+        <button id="logoutBtn">Logout</button>
+      </nav>
+    </div>
+  </header>
+  <!-- ส่วนภาพ Parallax -->
+  <section class="parallax">
+    <img src="images/fiery-orange-deep-violet-minimalist-landscape-mountain-wallpaper-ai-generated_804788-72329.jpg" id="bg" alt="">
+    <h2 id="text">ยินดีต้อนรับสู่แผนที่แห่งความทรงจำ</h2>
+  </section>
+  <!-- ส่วนเนื้อหา -->
+  <section class="content reveal">
+    <h2>Memory Map</h2>
+    <p>
+      แผนที่แห่งความทรงจำเกิดจากแนวคิดที่ว่า “ทุกสถานที่มีเรื่องราวและความทรงจำที่มีค่า”
+      แม้จะมีเทคโนโลยีแผนที่ออนไลน์ทั่วไป เช่น Google Maps 
+      แต่ยังไม่มีเครื่องมือที่อนุญาตให้ผู้ใช้บันทึกและเชื่อมโยงความทรงจำส่วนตัวกับสถานที่ต่าง ๆ ได้อย่างเป็นระบบ
+    </p>
+  </section>
+
+  <script>
+    // ตรวจสอบผู้ใช้ล็อกอิน
+    const user = localStorage.getItem("loggedInUser");
+    if (!user) window.location.href = "login.html";
+
+    // ปุ่ม Logout
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    });
+
+    // Active menu
+    const navLinks = document.querySelectorAll('.navigation a');
+    const currentPage = window.location.pathname.split("/").pop();
+    navLinks.forEach(link => {
+      if(link.getAttribute('href') === currentPage){
+        link.classList.add('active');
+      }
+    });
+
+    // Typewriter effect
+    const textElement = document.getElementById("text");
+    const welcomeText = "ยินดีต้อนรับสู่แผนที่แห่งความทรงจำ";
+    let index = 0;
+    textElement.textContent = "";
+    function typeWriter() {
+      if(index < welcomeText.length){
+        textElement.textContent += welcomeText.charAt(index);
+        index++;
+        setTimeout(typeWriter, 100);
+      }
+    }
+    typeWriter();
+  </script>
+</body>
+</html>

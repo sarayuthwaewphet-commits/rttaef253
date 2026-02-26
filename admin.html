@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตรวจสลิป - Memory Map Admin</title>
+<style>
+body { font-family: "Prompt", sans-serif; background:#f3f3f3; padding:40px; }
+.container { background:white; padding:30px; border-radius:15px; max-width:800px; margin:auto; }
+.slip { border:1px solid #ccc; border-radius:10px; padding:15px; margin-bottom:15px; }
+button { padding:8px 15px; margin:5px; border:none; border-radius:8px; cursor:pointer; }
+.approve { background:#4CAF50; color:white; }
+.reject { background:#f44336; color:white; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h2>📋 รายการสลิปที่อัปโหลด</h2>
+    <div id="list"></div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const key = params.get("key");
+    if (key !== "ปลาย123") {
+      document.body.innerHTML = "<h2 style='text-align:center;color:red;'>⛔ ไม่มีสิทธิ์เข้าหน้านี้</h2>";
+      throw new Error("Unauthorized");
+    }
+
+    async function loadSlips() {
+      const res = await fetch("slip-list.json?" + Date.now());
+      const data = await res.json();
+      const listDiv = document.getElementById("list");
+      listDiv.innerHTML = "";
+
+      data.forEach((item, i) => {
+        const div = document.createElement("div");
+        div.className = "slip";
+        div.innerHTML = `
+          <p><b>ผู้ใช้:</b> ${item.user}</p>
+          <p><b>แพ็กเกจ:</b> ${item.plan}</p>
+          <p><b>เวลา:</b> ${item.time}</p>
+          <p><b>สถานะ:</b> ${item.status}</p>
+          <img src="${item.slip}" style="max-width:100%;border-radius:10px;">
+          <br>
+          <button class="approve" onclick="verify(${i}, 'approve')">✅ อนุมัติ</button>
+          <button class="reject" onclick="verify(${i}, 'reject')">❌ ปฏิเสธ</button>
+        `;
+        listDiv.appendChild(div);
+      });
+    }
+
+    async function verify(index, action) {
+      const res = await fetch("verify-payment.php", {
+        method: "POST",
+        headers: {"Content-Type": "application/x-www-form-urlencoded"},
+        body: `index=${index}&action=${action}`
+      });
+      const msg = await res.text();
+      alert(msg);
+      loadSlips();
+    }
+
+    loadSlips();
+  </script>
+</body>
+</html>

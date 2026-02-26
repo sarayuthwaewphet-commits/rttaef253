@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เข้าสู่ระบบ - Memory Map</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js"></script>
+<style>
+body {
+  font-family: "Prompt", sans-serif;
+  background: linear-gradient(135deg, #f6d365, #fda085);
+  text-align: center;
+  padding: 50px;
+}
+.container {
+  background: #fff;
+  padding: 25px;
+  border-radius: 20px;
+  display: inline-block;
+  max-width: 400px;
+}
+input, button {
+  width: 90%;
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+button {
+  background: #f88a3c;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+button:hover { background: #e06d20; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h2>เข้าสู่ระบบ</h2>
+    <input type="email" id="email" placeholder="อีเมล">
+    <input type="password" id="password" placeholder="รหัสผ่าน">
+    <button id="loginBtn">เข้าสู่ระบบ</button>
+    <p>ยังไม่มีบัญชี? <a href="register.html">สมัครเลย</a></p>
+    <p id="statusMsg"></p>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyXXXXX",
+      authDomain: "memorymap-app.firebaseapp.com",
+      projectId: "memorymap-app",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const email = document.getElementById("email");
+    const password = document.getElementById("password");
+    const statusMsg = document.getElementById("statusMsg");
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      try {
+        const user = await signInWithEmailAndPassword(auth, email.value, password.value);
+        localStorage.setItem("loggedInUser", user.user.email);
+        window.location.href = "payment.html";
+      } catch (err) {
+        statusMsg.textContent = "❌ " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

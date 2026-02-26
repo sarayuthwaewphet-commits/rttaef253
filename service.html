@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - Memory Map</title>
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <!-- ส่วนหัว -->
+  <header>
+    <div class="header-container">
+      <h2 class="logo">
+        <img src="images/logo.png" alt="แผนที่แห่งความทรงจำ" />
+      </h2>
+      <nav class="navigation">
+        <a href="home.html">Home</a>
+        <a href="about.html">โน้ต</a>
+        <a href="service.html">Service</a>
+        <a href="contact.html">Contact</a>
+        <a href="map.html">แผนที่รวม</a>
+        <button id="logoutBtn">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ภาพพื้นหลังพาแล็กซ์ -->
+  <section class="parallax">
+    <img src="images/peachy-orange-and-lavender-minimalist-mountain-landscape-wallpaper-ai-generated-photo.jpeg" id="bg" alt="">
+    <h2 id="text">เกี่ยวกับเรา</h2>
+  </section>
+
+  <!-- เนื้อหา -->
+  <section class="content reveal">
+    <h2>บริการของเรา</h2>
+    <p>
+      Memory Map สร้างขึ้นเพื่อให้ผู้ใช้สามารถเก็บบันทึกความทรงจำส่วนตัวได้ในรูปแบบแผนที่  
+      เพิ่มสถานที่ บันทึกเรื่องราว แชร์ความทรงจำกับเพื่อน และกลับมาดูเมื่อไรก็ได้อย่างปลอดภัย  
+      เพราะเรารู้ว่า "ทุกสถานที่มีเรื่องราวของมันเอง"
+    </p>
+  </section>
+
+  <!-- Script -->
+  <script>
+    const user = localStorage.getItem("loggedInUser");
+    if (!user) window.location.href = "login.html";
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    });
+
+    // Active menu
+    const navLinks = document.querySelectorAll('.navigation a');
+    const currentPage = window.location.pathname.split("/").pop();
+    navLinks.forEach(link => {
+      if(link.getAttribute('href') === currentPage){
+        link.classList.add('active');
+      }
+    });
+
+    // Typewriter
+    const textElement = document.getElementById("text");
+    const welcomeText = "เกี่ยวกับเรา";
+    let index = 0;
+    textElement.textContent = "";
+    function typeWriter() {
+      if(index < welcomeText.length){
+        textElement.textContent += welcomeText.charAt(index);
+        index++;
+        setTimeout(typeWriter, 100);
+      }
+    }
+    typeWriter();
+  </script>
+</body>
+</html>
+
